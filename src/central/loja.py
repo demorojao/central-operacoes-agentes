@@ -22,7 +22,6 @@ from balcao.app import criar_app
 from balcao.config import Config
 from balcao.db import Repositorio
 from balcao.seed import carregar_demo
-from bancada.loja.estado import Pedido
 from bancada.texto import formatar_brl
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -96,15 +95,42 @@ def pix_do_psp(loja: Loja, pedido_id: str, valor: str, id_evento: str) -> str:
     return str(r.json()["resultado"])
 
 
-def _proximo_pedido(repo: Repositorio) -> str:
-    numeros = [int(p["id"].split("-")[1]) for p in repo.pedidos()]
-    return f"P-{max(numeros, default=1000) + 1:04d}"
+def _reservar_e_criar_pedido(
+    repo: Repositorio, item_id: int, cliente_id: str, descricao: list[str], total: Decimal, agora: datetime
+) -> str:
+    """Numa única transação (BEGIN IMMEDIATE): fecha o item da fila SE ainda estiver aberto e cria o pedido.
+
+    Evita que dois cliques (ou duas pessoas) transformem o mesmo item em dois pedidos. Usa o esquema SQL do Balcão
+    diretamente (tabelas fila_humana e pedidos): acoplamento documentado no BACKLOG.
+    """
+    with repo.transacao() as c:
+        fechado = c.execute(
+            "UPDATE fila_humana SET status = 'resolvido' WHERE id = ? AND status = 'aberto' AND tipo = 'venda'", (item_id,)
+        ).rowcount
+        if fechado != 1:
+            raise ErroOperacao(f"item {item_id} não está aberto na fila humana")
+        ultimo = c.execute("SELECT MAX(CAST(SUBSTR(id, 3) AS INTEGER)) FROM pedidos WHERE id LIKE 'P-%'").fetchone()[0]
+        pedido_id = f"P-{(ultimo or 1000) + 1:04d}"
+        c.execute(
+            "INSERT INTO pedidos VALUES (?, ?, ?, ?, ?, ?)",
+            (
+                pedido_id,
+                cliente_id,
+                json.dumps(descricao, ensure_ascii=False),
+                str(total),
+                "aguardando_pagamento",
+                agora.isoformat(),
+            ),
+        )
+    return pedido_id
 
 
 def fechar_venda(
     repo: Repositorio, item_id: int, itens: list[tuple[str, int]], por: str, agora: datetime, enviar: Callable[[str, str], object]
 ) -> str:
     """Ação HUMANA: transforma um item 'venda' da fila em pedido. O preço vem do catálogo, nunca de texto livre."""
+    if agora.tzinfo is None:
+        raise ErroOperacao("data sem fuso horário")
     abertos = {h["id"]: h for h in repo.fila_humana()}
     if item_id not in abertos:
         raise ErroOperacao(f"item {item_id} não está aberto na fila humana")
@@ -126,11 +152,7 @@ def fechar_venda(
             raise ErroOperacao(f"estoque insuficiente de {sku}: {produto['estoque']}")
         total += Decimal(produto["preco"]) * quantidade
         descricao += [produto["nome"]] * quantidade
-    pedido_id = _proximo_pedido(repo)
-    repo.inserir_pedido(
-        Pedido(id=pedido_id, cliente_id=item["cliente_id"], itens=descricao, total=total, status="aguardando_pagamento"), agora
-    )
-    repo.resolver_humano(item_id)
+    pedido_id = _reservar_e_criar_pedido(repo, item_id, item["cliente_id"], descricao, total, agora)
     repo.cancelar_followups(item["cliente_id"])
     repo.auditar(
         "central",

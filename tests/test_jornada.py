@@ -149,3 +149,27 @@ def test_quem_ja_comprou_pela_central_nao_recebe_followup(demo: ResultadoDemo) -
     assert {f["status"] for f in fups if f["cliente_id"] == marina} <= {"cancelado"}
     assert sum(1 for f in fups if f["status"] == "enviado") == 2  # Diego e Carla, que não compraram
     assert any(a["acao"] == "followup_cancelado_pedido_ativo" for a in repo.auditoria(5000))
+
+
+def test_dois_cliques_no_mesmo_item_criam_um_pedido_so(loja_com_venda) -> None:  # type: ignore[no-untyped-def]
+    """Achado da auditoria: checar-e-depois-gravar deixava 6 cliques simultâneos criarem 2 pedidos (e erro 500)."""
+    import threading
+
+    loja, item = loja_com_venda
+    antes = len(loja.repo.pedidos())
+    largada, resultados = threading.Barrier(8), []
+
+    def clicar() -> None:
+        largada.wait()
+        try:
+            resultados.append(fechar_venda(loja.repo, item["id"], [("UTI-001", 1)], "teste", loja.agora(), _enviar_nada))
+        except ErroOperacao:
+            resultados.append("recusado")
+
+    threads = [threading.Thread(target=clicar) for _ in range(8)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert len(loja.repo.pedidos()) == antes + 1
+    assert sorted(resultados).count("recusado") == 7  # nenhum erro cru: os outros 7 recebem recusa clara
