@@ -23,6 +23,15 @@ from central.loja import ErroOperacao, fechar_venda, pos_processar
 from central.montagem import Verificacoes, montar, rodar_verificacoes
 from central.relatorio import gerar_html
 
+# A página não carrega script nem recurso externo: CSP fechada, sem iframe, sem cache e sem vazar URL.
+CABECALHOS = {
+    "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'",
+    "X-Frame-Options": "DENY",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "Cache-Control": "no-store",
+}
+
 
 def criar_app_central(
     cfg: Config, relogio: Callable[[], datetime] = agora_real, verificacoes: Verificacoes | None = None
@@ -49,10 +58,10 @@ def criar_app_central(
         return _assinar(token, f"csrf:{nonce}")
 
     @app.get("/central", response_class=HTMLResponse)
-    def painel_central(request: Request) -> str:
+    def painel_central(request: Request) -> HTMLResponse:
         nonce = _sessao(request)
         relatorio = montar(ctx.repo, cfg, relogio(), _verificacoes())
-        return gerar_html(relatorio, csrf=_csrf(nonce))
+        return HTMLResponse(gerar_html(relatorio, csrf=_csrf(nonce)), headers=CABECALHOS)
 
     @app.post("/central/vendas/{item_id}/fechar")
     def fechar(

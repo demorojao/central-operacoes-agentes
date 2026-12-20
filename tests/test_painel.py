@@ -44,6 +44,15 @@ def test_central_exige_sessao(servidor) -> None:  # type: ignore[no-untyped-def]
     assert http.get("/central", follow_redirects=False).status_code == 303
 
 
+def test_painel_ao_vivo_manda_cabecalhos_de_seguranca(servidor) -> None:  # type: ignore[no-untyped-def]
+    http, cfg, _ = servidor
+    http.post("/painel/login", data={"token": cfg.token_painel.get_secret_value()}, follow_redirects=False)
+    r = http.get("/central")
+    assert "default-src 'none'" in r.headers["content-security-policy"]
+    assert r.headers["x-frame-options"] == "DENY" and r.headers["cache-control"] == "no-store"
+    assert "<script" not in r.text
+
+
 def test_login_errado_nao_abre_e_fica_auditado(servidor) -> None:  # type: ignore[no-untyped-def]
     http, _, app = servidor
     http.post("/painel/login", data={"token": "x" * 32}, follow_redirects=False)
