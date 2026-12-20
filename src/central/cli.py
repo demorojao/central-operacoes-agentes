@@ -98,7 +98,21 @@ def cmd_fechar_venda(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    import warnings
+
     from balcao.config import ErroConfiguracao
+
+    from central.config import DADOS
+
+    # aviso de depreciação do TestClient (httpx) usado só na demo em processo; não é erro e polui a saída
+    warnings.filterwarnings("ignore", message="Using `httpx` with `starlette.testclient`")
+    if not (DADOS / "loja" / "catalogo.json").exists():
+        print(
+            f"dados da demo não encontrados em {DADOS}. A Central roda a partir do clone do repositório "
+            "(pip install -e .) ou com CENTRAL_RAIZ apontando para ele.",
+            file=sys.stderr,
+        )
+        return 2
 
     p = argparse.ArgumentParser(prog="central", description="Central de Operações de Agentes v0.1 (demo)")
     sub = p.add_subparsers(dest="comando", required=True)

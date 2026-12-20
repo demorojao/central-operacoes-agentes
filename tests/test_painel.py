@@ -51,6 +51,7 @@ def test_painel_ao_vivo_manda_cabecalhos_de_seguranca(servidor) -> None:  # type
     assert "default-src 'none'" in r.headers["content-security-policy"]
     assert r.headers["x-frame-options"] == "DENY" and r.headers["cache-control"] == "no-store"
     assert "<script" not in r.text
+    assert "relógio da demo" not in r.text and "Jornada completa" not in r.text  # ao vivo não finge roteiro
 
 
 def test_login_errado_nao_abre_e_fica_auditado(servidor) -> None:  # type: ignore[no-untyped-def]
@@ -136,3 +137,11 @@ def test_json_da_demo_tem_os_numeros_da_jornada() -> None:
     assert n["jornada"]["pedido"] == "P-1007"
     assert n["resultado"]["pagos_pelo_psp"] == 1 and n["resultado"]["valor_pago_pelo_psp"] == "89.90"
     assert n["bancada"]["gate_aprovado"] is True
+
+
+def test_cli_avisa_quando_falta_a_pasta_de_dados(monkeypatch, tmp_path, capsys) -> None:  # type: ignore[no-untyped-def]
+    from central import cli, config
+
+    monkeypatch.setattr(config, "DADOS", tmp_path / "nao-existe")
+    assert cli.main(["demo", "--db", str(tmp_path / "d.db"), "--saida", str(tmp_path / "o")]) == 2
+    assert "CENTRAL_RAIZ" in capsys.readouterr().err

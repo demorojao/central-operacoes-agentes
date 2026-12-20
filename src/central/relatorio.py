@@ -186,6 +186,8 @@ def _secao_operacao(r: Relatorio) -> str:
 
 
 def _secao_jornada(r: Relatorio) -> str:
+    if not r.jornada:  # painel ao vivo: não há jornada roteirizada para mostrar
+        return ""
     linhas = "".join(
         f"<div class='linha'><span>+{e.minutos} min</span><b>{escape(e.quem)}</b><span>{escape(e.o_que)}</span></div>"
         for e in r.jornada

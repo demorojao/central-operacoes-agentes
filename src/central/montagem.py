@@ -61,7 +61,7 @@ def montar(
         for a in repo.auditoria(40)
     ]
     return Relatorio(
-        gerado_em=agora.astimezone(FUSO).strftime("%d/%m/%Y %H:%M (relógio da demo)"),
+        gerado_em=agora.astimezone(FUSO).strftime("%d/%m/%Y %H:%M") + (" (relógio da demo)" if cliente_jornada else ""),
         operacao=operacao.coletar(repo, cfg, agora),
         jornada=operacao.jornada(repo, cliente_jornada) if cliente_jornada else [],
         pedido_jornada=pedido_jornada,
