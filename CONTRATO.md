@@ -76,3 +76,19 @@ pela API pública deles:
 A demo é recriada do zero a cada execução (o banco fica em `reports/`, fora do Git). Para voltar uma versão:
 `git revert` ou instalar o commit anterior. As dependências são fixadas por commit, então atualizar um projeto é uma
 mudança explícita no `pyproject.toml`.
+
+## 8. Adendo depois do contrato: módulo quântico prático
+
+Pedido do João **depois** do primeiro commit, registrado aqui em vez de reescrever o contrato:
+
+- **Escudo Pós-Quântico integrado:** inventário de criptografia da implantação fictícia da loja e do código
+  instalado (Balcão, Bancada, Raio-X, Central), no painel.
+- **Benchmark honesto de otimização (rota de entrega):** solver clássico exato (Held-Karp) contra a mesma rota
+  formulada como QUBO, resolvida por recozimento simulado em CPU, e QAOA p=1 em simulação exata do vetor de estado
+  (só na menor instância, 16 qubits). Escala de atendentes ficou no BACKLOG.
+- **Critérios de aceite extras:**
+  8. Held-Karp bate com força bruta; a energia do QUBO de uma rota válida é o custo da rota; atribuição inválida é
+     penalizada acima da pior rota.
+  9. Cada instância tem veredito "perde", "empata" ou "ganha", calculado, nunca escrito à mão; o painel diz que não
+     houve hardware quântico.
+  10. Números do benchmark vêm da execução; tempo de relógio fica fora do `docs/` (varia por máquina).
