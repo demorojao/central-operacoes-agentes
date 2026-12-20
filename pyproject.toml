@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "central-operacoes-agentes"
+version = "0.1.0"
+description = "Central de Operações de Agentes: Balcão + Bancada + Raio-X + Escudo num painel só (demo fictícia de portfólio)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "João Vitor Joukoski da Cruz" }]
+dependencies = [
+    # Projetos do portfólio, fixados por commit (as tags ainda não existem no GitHub).
+    # O Balcão traz a Bancada (35376be) como dependência própria.
+    "balcao-atendimento @ git+https://github.com/demorojao/balcao-atendimento@97c3ad8834f2baab775f8dbc0c312d7938c47280",
+    "raio-x-whatsapp @ git+https://github.com/demorojao/raio-x-whatsapp@749a4a5acf36688b42857aba48b9b1824df715c7",
+    "escudo-pos-quantico @ git+https://github.com/demorojao/escudo-pos-quantico@78b72a91c12227d84108dfa31cad371535b4ef2a",
+    "numpy>=1.26",  # simulador de vetor de estado do QAOA
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+central = "central.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning", "ignore:Using `httpx` with `starlette.testclient`"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

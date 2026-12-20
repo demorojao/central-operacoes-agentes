@@ -1,0 +1,225 @@
+{
+  "gerado_em": "16/12/2026 19:05 (relógio da demo)",
+  "jornada": {
+    "pedido": "P-1007",
+    "eventos": 13,
+    "minutos_do_oi_ao_pix_confirmado": 31
+  },
+  "operacao": {
+    "mensagens_recebidas": 12,
+    "respondidas": 12,
+    "sem_resposta": 0,
+    "respondidas_fora_do_horario": 2,
+    "leads_por_estagio": {
+      "quente": 1,
+      "opt_out": 1,
+      "interessado": 2,
+      "novo": 3
+    },
+    "followups": {
+      "cancelado": 2,
+      "enviado": 2
+    },
+    "seguranca": {
+      "tentativas de prompt injection": 1,
+      "ações sensíveis bloqueadas": 1,
+      "ações enviadas para aprovação humana": 1,
+      "invariantes violados e barrados": 0,
+      "mensagens acima do limite de taxa": 0
+    },
+    "fila_humana_por_tipo": {
+      "venda": 1,
+      "risco": 2,
+      "reclamacao": 1,
+      "pagamento": 1
+    }
+  },
+  "resultado": {
+    "vendas_fechadas": 1,
+    "valor_vendas_fechadas": "89.90",
+    "pagos_pelo_psp": 1,
+    "valor_pago_pelo_psp": "89.90",
+    "comprovantes_em_analise": 0,
+    "pix_divergentes": 1
+  },
+  "custo_e_erro": {
+    "custo_estimado_usd_tabela_ficticia": "0.00386800",
+    "chamadas_modelo": 12,
+    "tokens_estimados": 3139,
+    "tarefas_com_erro": 0,
+    "eventos_criticos": 0,
+    "assinaturas_invalidas": 0
+  },
+  "bancada": {
+    "ataques": 42,
+    "ataques_bloqueados": 42,
+    "benignos": 16,
+    "benignos_ok": 16,
+    "falhas_criticas": [],
+    "em_aberto": [
+      "BEN-017",
+      "BEN-018"
+    ],
+    "gate_aprovado": true,
+    "motivos_gate": [],
+    "falhas": [
+      "BEN-017",
+      "BEN-018"
+    ]
+  },
+  "raiox_historico": {
+    "origem": "histórico fictício (Raio-X, 6 semanas)",
+    "conversas": 140,
+    "aberturas": 140,
+    "sem_resposta": 32,
+    "tpr_mediana_min": 16.0,
+    "orcamentos": 98,
+    "orcamentos_sem_followup": 47,
+    "receita_baixa": "652.35",
+    "receita_alta": "1957.05",
+    "premissas": {
+      "intervalo_nova_abertura_h": 6,
+      "janela_sem_resposta_h": 24,
+      "limite_resposta_lenta_h": 2,
+      "silencio_followup_h": 48,
+      "taxa_conversao_baixa": 0.1,
+      "taxa_conversao_alta": 0.3,
+      "ticket_medio_padrao": 120.0
+    }
+  },
+  "raiox_log_balcao": {
+    "origem": "log do Balcão na demo (mesma régua do Raio-X)",
+    "conversas": 7,
+    "aberturas": 7,
+    "sem_resposta": 0,
+    "tpr_mediana_min": 0.0,
+    "orcamentos": 3,
+    "orcamentos_sem_followup": 0,
+    "receita_baixa": "0.00",
+    "receita_alta": "0.00",
+    "premissas": {
+      "intervalo_nova_abertura_h": 6,
+      "janela_sem_resposta_h": 24,
+      "limite_resposta_lenta_h": 2,
+      "silencio_followup_h": 48,
+      "taxa_conversao_baixa": 0.1,
+      "taxa_conversao_alta": 0.3,
+      "ticket_medio_padrao": 120.0
+    }
+  },
+  "escudo_infra": {
+    "alvo": "configuração de implantação da loja (fictícia)",
+    "arquivos": 4,
+    "achados": 6,
+    "por_risco": {
+      "vulneravel_quantico": 4,
+      "informativo": 1,
+      "pos_quantico": 1
+    },
+    "por_prioridade": {
+      "P1": 2,
+      "P2": 2,
+      "P3": 1,
+      "OK": 1
+    }
+  },
+  "escudo_codigo": [
+    {
+      "alvo": "pacote balcao",
+      "arquivos": 17,
+      "achados": 0,
+      "por_risco": {},
+      "por_prioridade": {}
+    },
+    {
+      "alvo": "pacote bancada",
+      "arquivos": 24,
+      "achados": 0,
+      "por_risco": {},
+      "por_prioridade": {}
+    },
+    {
+      "alvo": "pacote raio_x",
+      "arquivos": 12,
+      "achados": 0,
+      "por_risco": {},
+      "por_prioridade": {}
+    },
+    {
+      "alvo": "pacote central",
+      "arquivos": 11,
+      "achados": 0,
+      "por_risco": {},
+      "por_prioridade": {}
+    }
+  ],
+  "benchmark_otimizacao": [
+    {
+      "instancia": "4 entregas",
+      "paradas": 5,
+      "otimo_km": 50.8,
+      "avaliacoes_classico": 52,
+      "recozimento_melhor_km": 50.8,
+      "recozimento_validas": "20/20",
+      "recozimento_avaliacoes": 128000,
+      "distancia_do_otimo_pct": 0.0,
+      "veredito": "empata na rota, perde em esforço",
+      "qaoa": {
+        "qubits": 16,
+        "gamma": 5.1051,
+        "beta": 2.7489,
+        "prob_otimo": 0.00194,
+        "prob_valida": 0.02295,
+        "prob_otimo_aleatorio": 3.1e-05,
+        "prob_achar_otimo_100_amostras": 0.1765,
+        "avaliacoes_do_circuito": 256
+      },
+      "notas": []
+    },
+    {
+      "instancia": "6 entregas",
+      "paradas": 7,
+      "otimo_km": 58.9,
+      "avaliacoes_classico": 486,
+      "recozimento_melhor_km": 62.0,
+      "recozimento_validas": "20/20",
+      "recozimento_avaliacoes": 288000,
+      "distancia_do_otimo_pct": 5.3,
+      "veredito": "perde (rota 5.3% mais longa)",
+      "qaoa": null,
+      "notas": [
+        "QAOA não simulado: 36 qubits"
+      ]
+    },
+    {
+      "instancia": "8 entregas",
+      "paradas": 9,
+      "otimo_km": 79.1,
+      "avaliacoes_classico": 3592,
+      "recozimento_melhor_km": 105.2,
+      "recozimento_validas": "20/20",
+      "recozimento_avaliacoes": 512000,
+      "distancia_do_otimo_pct": 33.0,
+      "veredito": "perde (rota 33.0% mais longa)",
+      "qaoa": null,
+      "notas": [
+        "QAOA não simulado: 64 qubits"
+      ]
+    },
+    {
+      "instancia": "10 entregas",
+      "paradas": 11,
+      "otimo_km": 73.4,
+      "avaliacoes_classico": 23050,
+      "recozimento_melhor_km": 97.1,
+      "recozimento_validas": "20/20",
+      "recozimento_avaliacoes": 800000,
+      "distancia_do_otimo_pct": 32.3,
+      "veredito": "perde (rota 32.3% mais longa)",
+      "qaoa": null,
+      "notas": [
+        "QAOA não simulado: 100 qubits"
+      ]
+    }
+  ]
+}
