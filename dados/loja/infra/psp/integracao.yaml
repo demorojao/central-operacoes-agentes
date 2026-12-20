@@ -1,0 +1,8 @@
+# FICTÍCIO — integração com um PSP de Pix (formato inventado)
+psp:
+  webhook_entrada:
+    assinatura: HMAC-SHA256        # segredo compartilhado (simétrico)
+  api_saida:
+    autenticacao_cliente:
+      algorithm: RS256             # token assinado que a loja envia ao PSP
+    tls_min_version: TLSv1.2

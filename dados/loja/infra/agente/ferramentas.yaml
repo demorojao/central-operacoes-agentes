@@ -1,0 +1,7 @@
+# FICTÍCIO — ferramentas que o agente de atendimento chama
+agente:
+  eventos_para_painel:
+    algorithm: ES256               # assinatura dos eventos enviados ao painel
+  ferramenta_catalogo:
+    url: https://catalogo.loja-demo.invalid/mcp
+    tls_min_version: TLSv1.2
