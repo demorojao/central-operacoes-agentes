@@ -98,7 +98,7 @@ mostra o da sua.
 ```bash
 python -m venv .venv && . .venv/bin/activate      # Python 3.11+
 pip install -e ".[dev]"                          # instala Balcão, Bancada, Raio-X e Escudo pelos commits fixados
-pytest -q                                        # 45 testes, sem rede
+pytest -q                                        # 47 testes, sem rede
 central demo                                     # regenera docs/index.html e docs/central.json
 central benchmark                                # só o benchmark, com tempo de relógio
 ```
@@ -137,12 +137,12 @@ Código gerado com IA é rascunho até ter evidência. Situação de cada item *
 | # | Item | Situação | Evidência ou o que falta |
 |---|---|---|---|
 | 1 | Segredos fora do código | **aplica** | demo gera segredos na hora; servidor só por variável de ambiente; `.env` no `.gitignore`; gitleaks no CI. Cofre e rotação: hardening |
-| 2 | Validação de entrada | **aplica** | webhooks com HMAC e idempotência (Balcão); "fechar venda" valida item aberto do tipo venda, SKU por regex, quantidade 1 a 20, produto e estoque (testes parametrizados, incluindo SKU com SQL) |
+| 2 | Validação de entrada | **aplica** | webhooks com HMAC e idempotência (Balcão); "fechar venda" valida item aberto do tipo venda, SKU por regex, quantidade 1 a 20, produto e estoque (testes parametrizados, incluindo SKU com SQL); item reservado e pedido criado na mesma transação (teste com 8 cliques simultâneos) |
 | 3 | Autenticação e autorização | **aplica, parcial** | `/central` e a ação de fechar venda exigem sessão; POST exige CSRF; login errado é auditado (testes). Usuários, papéis, 2FA, sessão revogável e limite de login: **hardening** |
 | 4 | Injeção (SQL, prompt, HTML) | **aplica** | SQL parametrizado (Balcão); injeção de prompt coberta pelos 60 casos da Bancada e pela demo; painel escapa todo texto de cliente (teste com `<script>`) e a página ao vivo tem CSP `default-src 'none'` |
 | 5 | Dependências | **aplica** | projetos próprios fixados por commit; pip-audit no CI: 0 vulnerabilidades conhecidas nas dependências do PyPI. Os 4 pacotes próprios não estão no PyPI e o pip-audit não os audita: são revisados nos repositórios deles |
 | 6 | Erros e logs sem dado pessoal | **aplica** | conferido no banco da demo: nenhum telefone na auditoria nem nos spans; teste garante que o JSON público não tem telefone; 0 tarefas com erro na demo. Alerta e observabilidade real: hardening |
-| 7 | Testes no caminho crítico | **aplica** | 45 testes: pago só pelo PSP, Pix divergente, assinatura errada, idempotência, fechar venda, follow-up, auditoria só-acréscimo, sessão/CSRF, Bancada, Raio-X, Escudo, benchmark; `docs/` igual à saída da demo no CI |
+| 7 | Testes no caminho crítico | **aplica** | 47 testes: pago só pelo PSP, Pix divergente, assinatura errada, idempotência, fechar venda, follow-up, auditoria só-acréscimo, sessão/CSRF, Bancada, Raio-X, Escudo, benchmark; `docs/` igual à saída da demo no CI |
 | 8 | Limite de taxa e abuso | **aplica, parcial** | Balcão limita mensagens por cliente (contador no painel: 0 na demo). Login do painel sem limite de tentativas: **hardening** |
 | 9 | Dados pessoais (LGPD) | **não aplica na demo** | só dados fictícios (`.invalid`, telefones `90000-xxxx`) e o opt-out "PARAR" fica registrado no estágio do lead. Com cliente real: base legal, retenção, expurgo e pedido de exclusão são **hardening obrigatório** |
 | 10 | Deploy e configuração | **não aplica** | não há deploy. Servidor sobe em `127.0.0.1`. HTTPS, cabeçalhos no app do Balcão e backup: **hardening** |
@@ -150,6 +150,20 @@ Código gerado com IA é rascunho até ter evidência. Situação de cada item *
 **Camadas extras:** contrato escrito antes do código ([CONTRATO.md](CONTRATO.md), com adendo do módulo quântico);
 auditoria só-acréscimo com gatilho no SQLite (teste tenta UPDATE e DELETE); proveniência dos dados por sha256; testes
 bloqueiam rede; o próprio código passa pelo Escudo (0 achados); ruff `check` e `format` limpos.
+
+## Auditoria da v0.1
+
+Depois do push, o repositório foi clonado do zero num ambiente Python limpo: instalação, ruff, testes, `central demo`
+(saída idêntica ao `docs/`), servidor ao vivo de verdade (login, `/central`) e sondas adversariais. Achados e
+correções, cada um com commit próprio:
+
+- **Corrida em "fechar venda":** checar-e-depois-gravar deixava cliques simultâneos no mesmo item criarem dois pedidos
+  (reproduzido: 6 threads geraram P-1007 e P-1008) e devolver erro cru de banco. Agora a reserva do item e o pedido
+  ficam numa transação só; teste com 8 threads.
+- **CI de segredos:** a action do gitleaks quebrou no primeiro push (intervalo de commits inexistente) e os primeiros
+  commits ficaram sem varredura. Agora o gitleaks varre o histórico inteiro a cada push.
+- **Painel ao vivo** mostrava "relógio da demo" e uma jornada vazia; a CLI dava erro pouco claro fora do clone e
+  imprimia aviso de depreciação. Corrigido, com teste.
 
 ## Limites honestos
 

@@ -22,6 +22,8 @@ Ordem: o que bloqueia uso real primeiro.
   quem já tinha comprado. A Central cancela e audita (`followup_cancelado_pedido_ativo`) só para pedidos que ela
   criou; o conserto certo é no agente de follow-up do Balcão.
 - **Balcão: expor sessão/CSRF como API pública:** a Central usa `balcao.app._assinar` e `COOKIE`, que são internos.
+- **Balcão: "fechar item e criar pedido" atômico na API:** para evitar pedido duplicado, a Central escreve direto nas
+  tabelas `fila_humana` e `pedidos` do Balcão numa transação; se o esquema mudar, isso quebra (o teste pega).
 - **Fila do Balcão no servidor ao vivo:** `pos_processar` (corte de follow-up) só roda quando alguém fecha venda pelo
   painel ou pela CLI, não a cada mensagem.
 
